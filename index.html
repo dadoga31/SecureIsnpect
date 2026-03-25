@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>SecureInspect Pro</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0a0c0f;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #1e2530;
+    --border2: #252d3a;
+    --accent: #00d4aa;
+    --accent2: #0099ff;
+    --accent-glow: rgba(0,212,170,0.15);
+    --danger: #ff4757;
+    --warn: #ffa502;
+    --text: #e8edf5;
+    --text2: #8892a4;
+    --text3: #4a5568;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    max-width: 480px;
+    margin: 0 auto;
+    padding-bottom: 100px;
+  }
+
+  /* HEADER */
+  .app-header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px 14px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .app-logo {
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .app-logo svg { width: 20px; height: 20px; }
+  .app-title-block { flex: 1; }
+  .app-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 18px; color: var(--text); letter-spacing: -0.3px; }
+  .app-sub { font-size: 11px; color: var(--text2); font-weight: 400; margin-top: 1px; }
+  .header-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    padding: 8px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    transition: all 0.2s;
+  }
+  .header-btn:active { transform: scale(0.96); }
+  .header-btn.primary {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* PROGRESS TABS */
+  .tabs {
+    display: flex;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 1;
+    min-width: 80px;
+    padding: 12px 8px 10px;
+    text-align: center;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    position: relative;
+  }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab.done { color: var(--text2); }
+  .tab-icon { font-size: 16px; display: block; margin-bottom: 2px; }
+
+  /* SECTIONS */
+  .section { display: none; padding: 20px; }
+  .section.active { display: block; }
+
+  /* SECTION HEADER */
+  .section-header {
+    margin-bottom: 20px;
+  }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.4px;
+  }
+  .section-desc { font-size: 13px; color: var(--text2); margin-top: 4px; line-height: 1.5; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin-bottom: 14px;
+  }
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 14px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .card-title svg { width: 14px; height: 14px; }
+
+  /* FORM ELEMENTS */
+  .field { margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text2);
+    margin-bottom: 6px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  input[type="text"], input[type="date"], input[type="tel"],
+  select, textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    padding: 12px 14px;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+  textarea { resize: none; min-height: 80px; line-height: 1.5; }
+  select option { background: var(--surface2); }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+
+  /* TOGGLE */
+  .toggle-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  .toggle-btn {
+    flex: 1;
+    min-width: 80px;
+    padding: 10px 12px;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    color: var(--text2);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .toggle-btn.active {
+    background: var(--accent-glow);
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .toggle-btn.active.danger { background: rgba(255,71,87,0.12); border-color: var(--danger); color: var(--danger); }
+  .toggle-btn.active.warn { background: rgba(255,165,2,0.12); border-color: var(--warn); color: var(--warn); }
+
+  /* EQUIPMENT LIST */
+  .equip-list { display: flex; flex-direction: column; gap: 10px; }
+  .equip-item {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex; align-items: flex-start; gap: 12px;
+  }
+  .equip-item-content { flex: 1; min-width: 0; }
+  .equip-item-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .equip-item-details { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .equip-badge {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 3px 7px;
+    border-radius: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .badge-ok { background: rgba(0,212,170,0.12); color: var(--accent); }
+  .badge-mal { background: rgba(255,71,87,0.12); color: var(--danger); }
+  .badge-reg { background: rgba(255,165,2,0.12); color: var(--warn); }
+  .delete-btn {
+    background: none; border: none; color: var(--text3); cursor: pointer;
+    padding: 2px; flex-shrink: 0;
+    transition: color 0.2s;
+  }
+  .delete-btn:active { color: var(--danger); }
+
+  /* ADD EQUIPMENT FORM */
+  .add-equip-form {
+    background: var(--surface2);
+    border: 1px dashed var(--border2);
+    border-radius: 10px;
+    padding: 14px;
+    margin-top: 12px;
+    display: none;
+  }
+  .add-equip-form.open { display: block; }
+
+  /* BUTTONS */
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all 0.2s;
+    margin-top: 8px;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn-primary { background: var(--accent); color: #000; }
+  .btn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border2); }
+  .btn-outline { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-sm { padding: 10px 14px; font-size: 13px; margin-top: 4px; border-radius: 8px; }
+
+  /* PHOTO SECTION */
+  .photo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+  .photo-thumb {
+    aspect-ratio: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+  }
+  .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+  .photo-thumb .del-photo {
+    position: absolute; top: 4px; right: 4px;
+    background: rgba(0,0,0,0.7); color: #fff;
+    border: none; border-radius: 50%;
+    width: 22px; height: 22px;
+    font-size: 14px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    line-height: 1;
+  }
+  .add-photo-btn {
+    aspect-ratio: 1;
+    background: var(--surface2);
+    border: 1px dashed var(--border2);
+    border-radius: 10px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px;
+    cursor: pointer;
+    color: var(--text3);
+    font-size: 11px;
+    font-weight: 500;
+    transition: border-color 0.2s;
+  }
+  .add-photo-btn:active { border-color: var(--accent); }
+
+  /* RATING */
+  .rating-row { display: flex; gap: 8px; align-items: center; }
+  .star-btn { background: none; border: none; font-size: 24px; cursor: pointer; color: var(--border2); transition: color 0.15s; }
+  .star-btn.filled { color: var(--warn); }
+
+  /* RISK INDICATOR */
+  .risk-bar {
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+  .risk-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 0.5s ease, background 0.5s ease;
+  }
+
+  /* SUMMARY CARD */
+  .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .summary-stat {
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+  .summary-stat-val {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .summary-stat-lbl { font-size: 11px; color: var(--text2); margin-top: 4px; }
+
+  /* CHECKBOX ROW */
+  .check-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .check-row:last-child { border-bottom: none; }
+  .check-row input[type="checkbox"] {
+    width: 20px; height: 20px;
+    accent-color: var(--accent);
+    cursor: pointer; flex-shrink: 0;
+  }
+  .check-row label { font-size: 13px; color: var(--text); font-weight: 400; text-transform: none; letter-spacing: 0; cursor: pointer; margin: 0; }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--border); margin: 18px 0; }
+
+  /* BOTTOM NAV */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 100%; max-width: 480px;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 10px 20px 20px;
+    display: flex; gap: 10px;
+    z-index: 100;
+  }
+  .nav-prev, .nav-next {
+    flex: 1;
+    padding: 13px;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    transition: all 0.2s;
+  }
+  .nav-prev:active, .nav-next:active { transform: scale(0.97); }
+  .nav-prev { background: var(--surface2); color: var(--text2); border: 1px solid var(--border2); }
+  .nav-next { background: var(--accent); color: #000; }
+  .nav-next:disabled { background: var(--border2); color: var(--text3); cursor: not-allowed; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; top: 80px; left: 50%; transform: translateX(-50%) translateY(-20px);
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 10px 20px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 999;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* INPUT FILE HIDDEN */
+  input[type="file"] { display: none; }
+
+  /* LOADING */
+  .loading-overlay {
+    position: fixed; inset: 0;
+    background: rgba(10,12,15,0.9);
+    z-index: 999;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 16px;
+    display: none;
+  }
+  .loading-overlay.show { display: flex; }
+  .spinner {
+    width: 40px; height: 40px;
+    border: 3px solid var(--border2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { color: var(--text2); font-size: 14px; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="app-header">
+  <div class="app-logo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+    </svg>
+  </div>
+  <div class="app-title-block">
+    <div class="app-title">SecureInspect</div>
+    <div class="app-sub" id="headerSub">Nueva visita técnica</div>
+  </div>
+  <button class="header-btn" onclick="resetAll()">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+    Nueva
+  </button>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="goTab(0)" id="tab0"><span class="tab-icon">👤</span>Cliente</div>
+  <div class="tab" onclick="goTab(1)" id="tab1"><span class="tab-icon">🛡️</span>Equipos</div>
+  <div class="tab" onclick="goTab(2)" id="tab2"><span class="tab-icon">🔧</span>Necesidades</div>
+  <div class="tab" onclick="goTab(3)" id="tab3"><span class="tab-icon">📋</span>Evaluación</div>
+  <div class="tab" onclick="goTab(4)" id="tab4"><span class="tab-icon">📄</span>Informe</div>
+</div>
+
+<!-- SECTION 0: CLIENTE -->
+<div class="section active" id="sec0">
+  <div class="section-header">
+    <div class="section-title">Datos del cliente</div>
+    <div class="section-desc">Introduce la información del cliente y la ubicación de la visita.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Información personal
+    </div>
+    <div class="field">
+      <label>Nombre completo / Empresa</label>
+      <input type="text" id="clientName" placeholder="Ej: Supermercados García S.L.">
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Contacto</label>
+        <input type="text" id="clientContact" placeholder="Nombre">
+      </div>
+      <div class="field">
+        <label>Teléfono</label>
+        <input type="tel" id="clientPhone" placeholder="600 000 000">
+      </div>
+    </div>
+    <div class="field">
+      <label>Email</label>
+      <input type="text" id="clientEmail" placeholder="cliente@empresa.com">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+      Ubicación
+    </div>
+    <div class="field">
+      <label>Dirección</label>
+      <input type="text" id="clientAddress" placeholder="Calle, número">
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Localidad</label>
+        <input type="text" id="clientCity" placeholder="Ciudad">
+      </div>
+      <div class="field">
+        <label>CP</label>
+        <input type="text" id="clientCP" placeholder="28000">
+      </div>
+    </div>
+    <div class="field">
+      <label>Tipo de instalación</label>
+      <select id="installType">
+        <option value="">Seleccionar...</option>
+        <option>Vivienda unifamiliar</option>
+        <option>Piso / Apartamento</option>
+        <option>Local comercial</option>
+        <option>Nave industrial</option>
+        <option>Oficina / Empresa</option>
+        <option>Hotel / Hostelería</option>
+        <option>Colegio / Centro educativo</option>
+        <option>Centro de salud / Clínica</option>
+        <option>Almacén / Logística</option>
+        <option>Otro</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+      Visita
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Fecha</label>
+        <input type="date" id="visitDate">
+      </div>
+      <div class="field">
+        <label>Técnico</label>
+        <input type="text" id="techName" placeholder="Tu nombre">
+      </div>
+    </div>
+    <div class="field">
+      <label>Motivo de la visita</label>
+      <select id="visitReason">
+        <option value="">Seleccionar...</option>
+        <option>Presupuesto nueva instalación</option>
+        <option>Presupuesto mantenimiento</option>
+        <option>Revisión / Inspección</option>
+        <option>Ampliación de sistema</option>
+        <option>Avería / Reparación</option>
+        <option>Valoración inicial</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Nº de referencia / Expediente</label>
+      <input type="text" id="refNum" placeholder="EXP-2026-001">
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 1: EQUIPOS INSTALADOS -->
+<div class="section" id="sec1">
+  <div class="section-header">
+    <div class="section-title">Equipos instalados</div>
+    <div class="section-desc">Registra los sistemas de seguridad existentes en la instalación.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      ¿Tiene sistema instalado?
+    </div>
+    <div class="toggle-group">
+      <button class="toggle-btn" id="btn-hasYes" onclick="setHasSystem(true)">Sí tiene</button>
+      <button class="toggle-btn" id="btn-hasNo" onclick="setHasSystem(false)">Sin sistema</button>
+    </div>
+  </div>
+
+  <div id="equipBlock">
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+        Central de alarma
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Marca</label>
+          <input type="text" id="centralMarca" placeholder="Ej: Paradox, DSC...">
+        </div>
+        <div class="field">
+          <label>Modelo</label>
+          <input type="text" id="centralModelo" placeholder="EVO192...">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Antigüedad</label>
+          <select id="centralAge">
+            <option value="">---</option>
+            <option>Menos de 2 años</option>
+            <option>2-5 años</option>
+            <option>5-10 años</option>
+            <option>Más de 10 años</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Estado</label>
+          <select id="centralState">
+            <option value="">---</option>
+            <option>Buen estado</option>
+            <option>Regular</option>
+            <option>Mal estado</option>
+            <option>Averiado</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Observaciones</label>
+        <textarea id="centralObs" placeholder="Notas sobre la central..."></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+        Cámaras CCTV
+      </div>
+      <div class="row3">
+        <div class="field">
+          <label>Cantidad</label>
+          <input type="text" id="camaraNum" placeholder="0">
+        </div>
+        <div class="field">
+          <label>Tipo</label>
+          <select id="camaraTipo">
+            <option value="">---</option>
+            <option>IP</option>
+            <option>Analógico</option>
+            <option>HDCVI</option>
+            <option>AHD</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>DVR/NVR</label>
+          <select id="camaraDVR">
+            <option value="">---</option>
+            <option>Sí</option>
+            <option>No</option>
+          </select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Marca</label>
+          <input type="text" id="camaraMarca" placeholder="Hikvision...">
+        </div>
+        <div class="field">
+          <label>Resolución</label>
+          <select id="camaraRes">
+            <option value="">---</option>
+            <option>720p HD</option>
+            <option>1080p Full HD</option>
+            <option>2MP</option>
+            <option>4MP</option>
+            <option>8MP 4K</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Estado general</label>
+        <div class="toggle-group" id="camaraEstado">
+          <button class="toggle-btn" onclick="setToggle('camaraEstado', this, 'Bueno', '')">Bueno</button>
+          <button class="toggle-btn" onclick="setToggle('camaraEstado', this, 'Regular', 'warn')">Regular</button>
+          <button class="toggle-btn" onclick="setToggle('camaraEstado', this, 'Malo', 'danger')">Malo</button>
+        </div>
+      </div>
+      <div class="field">
+        <label>Observaciones</label>
+        <textarea id="camaraObs" placeholder="Ubicación, ángulos ciegos, calidad imagen..."></textarea>
+      </div>
+    </div>
+
+    <!-- EQUIPOS ADICIONALES -->
+    <div class="card">
+      <div class="card-title">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        Otros equipos instalados
+      </div>
+      <div class="equip-list" id="extraEquipList"></div>
+      <button class="btn btn-outline btn-sm" onclick="toggleAddEquip()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+        Añadir equipo
+      </button>
+      <div class="add-equip-form" id="addEquipForm">
+        <div class="row2">
+          <div class="field">
+            <label>Tipo de equipo</label>
+            <select id="newEquipType">
+              <option>Detector de movimiento</option>
+              <option>Detector de humo</option>
+              <option>Detector de gas</option>
+              <option>Control de acceso</option>
+              <option>Sirena exterior</option>
+              <option>Sirena interior</option>
+              <option>Lector biométrico</option>
+              <option>Intercomunicador</option>
+              <option>Videoportero</option>
+              <option>Barrera perimetral</option>
+              <option>Sensor apertura</option>
+              <option>Batería backup</option>
+              <option>Panel teclado</option>
+              <option>Otro</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Cantidad</label>
+            <input type="text" id="newEquipQty" placeholder="1">
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label>Marca/Modelo</label>
+            <input type="text" id="newEquipModel" placeholder="Marca / modelo">
+          </div>
+          <div class="field">
+            <label>Estado</label>
+            <select id="newEquipState">
+              <option>Bueno</option>
+              <option>Regular</option>
+              <option>Malo</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Notas</label>
+          <input type="text" id="newEquipNotes" placeholder="Ubicación, observaciones...">
+        </div>
+        <div class="row2">
+          <button class="btn btn-secondary btn-sm" onclick="toggleAddEquip()">Cancelar</button>
+          <button class="btn btn-primary btn-sm" onclick="addEquip()">Añadir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 2: NECESIDADES -->
+<div class="section" id="sec2">
+  <div class="section-header">
+    <div class="section-title">Necesidades detectadas</div>
+    <div class="section-desc">Selecciona los equipos y servicios que necesita el cliente.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Equipos solicitados / necesarios
+    </div>
+    <div id="needsChecks">
+      <div class="check-row"><input type="checkbox" id="n1"><label for="n1">Central de alarma nueva</label></div>
+      <div class="check-row"><input type="checkbox" id="n2"><label for="n2">Sustitución de central existente</label></div>
+      <div class="check-row"><input type="checkbox" id="n3"><label for="n3">Sistema CCTV nuevo</label></div>
+      <div class="check-row"><input type="checkbox" id="n4"><label for="n4">Ampliación de cámaras</label></div>
+      <div class="check-row"><input type="checkbox" id="n5"><label for="n5">Control de acceso</label></div>
+      <div class="check-row"><input type="checkbox" id="n6"><label for="n6">Videoportero IP</label></div>
+      <div class="check-row"><input type="checkbox" id="n7"><label for="n7">Detectores de movimiento</label></div>
+      <div class="check-row"><input type="checkbox" id="n8"><label for="n8">Sensores de apertura</label></div>
+      <div class="check-row"><input type="checkbox" id="n9"><label for="n9">Detectores de humo / gas</label></div>
+      <div class="check-row"><input type="checkbox" id="n10"><label for="n10">Sirenas exteriores</label></div>
+      <div class="check-row"><input type="checkbox" id="n11"><label for="n11">Monitorización CRA (central receptora)</label></div>
+      <div class="check-row"><input type="checkbox" id="n12"><label for="n12">Mantenimiento preventivo</label></div>
+      <div class="check-row"><input type="checkbox" id="n13"><label for="n13">Cableado / instalación eléctrica</label></div>
+      <div class="check-row"><input type="checkbox" id="n14"><label for="n14">Formación al cliente</label></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      Necesidades adicionales
+    </div>
+    <div class="field">
+      <label>Descripción detallada</label>
+      <textarea id="needsDetail" rows="5" placeholder="Describe en detalle qué requiere el cliente: zonas a cubrir, requisitos especiales, condiciones de la instalación..."></textarea>
+    </div>
+    <div class="field">
+      <label>Presupuesto aproximado del cliente</label>
+      <select id="clientBudget">
+        <option value="">No especificado</option>
+        <option>Menos de 500€</option>
+        <option>500€ - 1.000€</option>
+        <option>1.000€ - 2.500€</option>
+        <option>2.500€ - 5.000€</option>
+        <option>Más de 5.000€</option>
+        <option>Sin límite definido</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Urgencia</label>
+      <div class="toggle-group" id="urgencyGroup">
+        <button class="toggle-btn" onclick="setToggle('urgencyGroup', this, 'Baja', '')">Baja</button>
+        <button class="toggle-btn" onclick="setToggle('urgencyGroup', this, 'Media', 'warn')">Media</button>
+        <button class="toggle-btn" onclick="setToggle('urgencyGroup', this, 'Alta', 'danger')">Alta</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+      Fotografías de la visita
+    </div>
+    <div class="photo-grid" id="photoGrid">
+      <div class="add-photo-btn" onclick="triggerPhoto()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+        <span>Añadir foto</span>
+      </div>
+    </div>
+    <input type="file" id="photoInput" accept="image/*" capture="environment" multiple onchange="handlePhotos(event)">
+    <div style="font-size:11px; color: var(--text3); margin-top: 8px;">Las fotos se incluirán en el informe PDF.</div>
+  </div>
+</div>
+
+<!-- SECTION 3: EVALUACIÓN -->
+<div class="section" id="sec3">
+  <div class="section-header">
+    <div class="section-title">Evaluación técnica</div>
+    <div class="section-desc">Valora el nivel de seguridad actual y añade tu diagnóstico profesional.</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Nivel de seguridad actual
+    </div>
+    <div class="field">
+      <label>Valoración general (1-5)</label>
+      <div class="rating-row" id="starRating">
+        <button class="star-btn" onclick="setStar(1)">★</button>
+        <button class="star-btn" onclick="setStar(2)">★</button>
+        <button class="star-btn" onclick="setStar(3)">★</button>
+        <button class="star-btn" onclick="setStar(4)">★</button>
+        <button class="star-btn" onclick="setStar(5)">★</button>
+        <span style="font-size:12px; color: var(--text2); margin-left:8px;" id="starLabel">Sin valorar</span>
+      </div>
+    </div>
+    <div class="field">
+      <label>Nivel de riesgo percibido</label>
+      <div class="toggle-group" id="riskGroup">
+        <button class="toggle-btn" onclick="setToggle('riskGroup', this, 'Bajo', '')">Bajo</button>
+        <button class="toggle-btn" onclick="setToggle('riskGroup', this, 'Moderado', 'warn')">Moderado</button>
+        <button class="toggle-btn" onclick="setToggle('riskGroup', this, 'Alto', 'danger')">Alto</button>
+        <button class="toggle-btn" onclick="setToggle('riskGroup', this, 'Crítico', 'danger')">Crítico</button>
+      </div>
+      <div class="risk-bar" style="margin-top:10px;">
+        <div class="risk-fill" id="riskFill" style="width:0%; background: var(--accent);"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+      Diagnóstico técnico
+    </div>
+    <div class="field">
+      <label>Puntos fuertes del sistema actual</label>
+      <textarea id="evalStrong" placeholder="Qué funciona bien o está en buen estado..."></textarea>
+    </div>
+    <div class="field">
+      <label>Deficiencias detectadas</label>
+      <textarea id="evalWeak" placeholder="Fallos, obsolescencias, zonas vulnerables..."></textarea>
+    </div>
+    <div class="field">
+      <label>Recomendaciones del técnico</label>
+      <textarea id="evalRec" placeholder="Qué se recomienda instalar, actualizar o reparar..."></textarea>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      Seguimiento
+    </div>
+    <div class="field">
+      <label>Próximo paso</label>
+      <select id="nextStep">
+        <option value="">Seleccionar...</option>
+        <option>Enviar presupuesto</option>
+        <option>Segunda visita técnica</option>
+        <option>Iniciar instalación</option>
+        <option>Contacto con cliente pendiente</option>
+        <option>En espera de aprobación</option>
+        <option>Instalación programada</option>
+      </select>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label>Fecha estimada</label>
+        <input type="date" id="followDate">
+      </div>
+      <div class="field">
+        <label>Prioridad</label>
+        <select id="followPriority">
+          <option value="">---</option>
+          <option>Normal</option>
+          <option>Prioritario</option>
+          <option>Urgente</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label>Notas internas (no aparece en informe cliente)</label>
+      <textarea id="internalNotes" placeholder="Solo para uso interno del equipo técnico..."></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 4: INFORME -->
+<div class="section" id="sec4">
+  <div class="section-header">
+    <div class="section-title">Generar informe</div>
+    <div class="section-desc">Revisa el resumen y exporta el informe profesional en PDF.</div>
+  </div>
+
+  <div class="summary-grid">
+    <div class="summary-stat">
+      <div class="summary-stat-val" id="statEquip">0</div>
+      <div class="summary-stat-lbl">Equipos registrados</div>
+    </div>
+    <div class="summary-stat">
+      <div class="summary-stat-val" id="statNeeds">0</div>
+      <div class="summary-stat-lbl">Necesidades detectadas</div>
+    </div>
+    <div class="summary-stat">
+      <div class="summary-stat-val" id="statPhotos">0</div>
+      <div class="summary-stat-lbl">Fotografías</div>
+    </div>
+    <div class="summary-stat">
+      <div class="summary-stat-val" id="statRisk" style="font-size:16px;">—</div>
+      <div class="summary-stat-lbl">Nivel de riesgo</div>
+    </div>
+  </div>
+
+  <div class="card" id="summaryPreview">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Vista previa del informe
+    </div>
+    <div id="previewContent" style="font-size:13px; color: var(--text2); line-height: 1.8;"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Opciones de exportación
+    </div>
+    <div class="field">
+      <label>Incluir en el PDF</label>
+      <div class="check-row"><input type="checkbox" id="pdfIncPhotos" checked><label for="pdfIncPhotos">Fotografías de la visita</label></div>
+      <div class="check-row"><input type="checkbox" id="pdfIncNotes"><label for="pdfIncNotes">Notas internas del técnico</label></div>
+      <div class="check-row"><input type="checkbox" id="pdfIncSign" checked><label for="pdfIncSign">Espacio para firma del cliente</label></div>
+    </div>
+  </div>
+
+  <button class="btn btn-primary" onclick="generatePDF()" style="margin-bottom: 12px;">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    Generar informe PDF
+  </button>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-prev" onclick="prevTab()" id="btnPrev" style="display:none;">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="15 18 9 12 15 6"/></svg>
+    Anterior
+  </button>
+  <button class="nav-next" onclick="nextTab()" id="btnNext">
+    Siguiente
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- LOADING -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <div class="loading-text">Generando informe PDF...</div>
+</div>
+
+<script>
+// STATE
+let currentTab = 0;
+const totalTabs = 5;
+let extraEquips = [];
+let photos = [];
+let starValue = 0;
+let toggleValues = {};
+
+// Set today's date
+document.getElementById('visitDate').valueAsDate = new Date();
+
+// TAB NAVIGATION
+function goTab(n) {
+  document.querySelectorAll('.section').forEach((s,i) => s.classList.toggle('active', i===n));
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', i===n));
+  currentTab = n;
+  document.getElementById('btnPrev').style.display = n === 0 ? 'none' : 'flex';
+  document.getElementById('btnNext').textContent = n === totalTabs-1 ? '' : 'Siguiente';
+  if(n === totalTabs-1) {
+    document.getElementById('btnNext').innerHTML = '';
+    document.getElementById('btnNext').style.display = 'none';
+  } else {
+    document.getElementById('btnNext').innerHTML = 'Siguiente <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg>';
+    document.getElementById('btnNext').style.display = 'flex';
+  }
+  if(n === 4) updateSummary();
+  window.scrollTo(0,0);
+}
+
+function nextTab() { if(currentTab < totalTabs-1) goTab(currentTab+1); }
+function prevTab() { if(currentTab > 0) goTab(currentTab-1); }
+
+// SYSTEM TOGGLE
+function setHasSystem(val) {
+  document.getElementById('btn-hasYes').classList.toggle('active', val);
+  document.getElementById('btn-hasNo').classList.toggle('active', !val);
+  document.getElementById('equipBlock').style.display = val ? 'block' : 'none';
+  toggleValues['hasSystem'] = val ? 'Sí' : 'No';
+}
+
+// GENERIC TOGGLE
+function setToggle(groupId, btn, val, variant) {
+  const group = document.getElementById(groupId);
+  group.querySelectorAll('.toggle-btn').forEach(b => b.classList.remove('active','danger','warn'));
+  btn.classList.add('active');
+  if(variant) btn.classList.add(variant);
+  toggleValues[groupId] = val;
+  if(groupId === 'riskGroup') updateRisk(val);
+}
+
+function updateRisk(val) {
+  const fills = { 'Bajo': [25, '#00d4aa'], 'Moderado': [55, '#ffa502'], 'Alto': [80, '#ff4757'], 'Crítico': [100, '#ff2233'] };
+  const f = fills[val];
+  if(f) {
+    document.getElementById('riskFill').style.width = f[0]+'%';
+    document.getElementById('riskFill').style.background = f[1];
+  }
+}
+
+// STARS
+function setStar(n) {
+  starValue = n;
+  document.querySelectorAll('.star-btn').forEach((b,i) => b.classList.toggle('filled', i<n));
+  const labels = ['','Muy deficiente','Deficiente','Regular','Bueno','Excelente'];
+  document.getElementById('starLabel').textContent = labels[n];
+}
+
+// EQUIPMENT
+function toggleAddEquip() {
+  document.getElementById('addEquipForm').classList.toggle('open');
+}
+
+function addEquip() {
+  const type = document.getElementById('newEquipType').value;
+  const qty = document.getElementById('newEquipQty').value || '1';
+  const model = document.getElementById('newEquipModel').value;
+  const state = document.getElementById('newEquipState').value;
+  const notes = document.getElementById('newEquipNotes').value;
+  extraEquips.push({ type, qty, model, state, notes, id: Date.now() });
+  renderEquips();
+  document.getElementById('addEquipForm').classList.remove('open');
+  document.getElementById('newEquipModel').value = '';
+  document.getElementById('newEquipNotes').value = '';
+  document.getElementById('newEquipQty').value = '';
+  showToast('Equipo añadido ✓');
+}
+
+function renderEquips() {
+  const list = document.getElementById('extraEquipList');
+  const badgeClass = { 'Bueno': 'badge-ok', 'Regular': 'badge-reg', 'Malo': 'badge-mal' };
+  list.innerHTML = extraEquips.map(e => `
+    <div class="equip-item">
+      <div class="equip-item-content">
+        <div class="equip-item-name">${e.type} × ${e.qty}</div>
+        <div class="equip-item-details">${e.model ? e.model + ' · ' : ''}${e.notes || ''}</div>
+      </div>
+      <span class="equip-badge ${badgeClass[e.state] || 'badge-ok'}">${e.state}</span>
+      <button class="delete-btn" onclick="removeEquip(${e.id})">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+      </button>
+    </div>
+  `).join('');
+}
+
+function removeEquip(id) {
+  extraEquips = extraEquips.filter(e => e.id !== id);
+  renderEquips();
+}
+
+// PHOTOS
+function triggerPhoto() { document.getElementById('photoInput').click(); }
+
+function handlePhotos(e) {
+  const files = Array.from(e.target.files);
+  files.forEach(f => {
+    const reader = new FileReader();
+    reader.onload = ev => {
+      photos.push(ev.target.result);
+      renderPhotos();
+    };
+    reader.readAsDataURL(f);
+  });
+}
+
+function renderPhotos() {
+  const grid = document.getElementById('photoGrid');
+  grid.innerHTML = photos.map((p,i) => `
+    <div class="photo-thumb">
+      <img src="${p}" alt="foto">
+      <button class="del-photo" onclick="removePhoto(${i})">×</button>
+    </div>
+  `).join('') + `
+    <div class="add-photo-btn" onclick="triggerPhoto()">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/></svg>
+      <span>Añadir</span>
+    </div>`;
+}
+
+function removePhoto(i) {
+  photos.splice(i,1);
+  renderPhotos();
+}
+
+// TOAST
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// SUMMARY
+function updateSummary() {
+  let equipCount = 0;
+  const hasSystem = toggleValues['hasSystem'];
+  if(hasSystem === 'Sí') {
+    if(document.getElementById('centralMarca').value) equipCount++;
+    const cams = parseInt(document.getElementById('camaraNum').value)||0;
+    if(cams > 0) equipCount++;
+    equipCount += extraEquips.length;
+  }
+  const needsCount = document.querySelectorAll('#needsChecks input:checked').length;
+  document.getElementById('statEquip').textContent = equipCount;
+  document.getElementById('statNeeds').textContent = needsCount;
+  document.getElementById('statPhotos').textContent = photos.length;
+  document.getElementById('statRisk').textContent = toggleValues['riskGroup'] || '—';
+
+  // Preview
+  const client = document.getElementById('clientName').value || 'Sin nombre';
+  const addr = document.getElementById('clientAddress').value || '';
+  const date = document.getElementById('visitDate').value || '';
+  const tech = document.getElementById('techName').value || '';
+  const reason = document.getElementById('visitReason').value || '';
+  document.getElementById('previewContent').innerHTML = `
+    <div style="margin-bottom:8px;"><strong style="color:var(--text)">Cliente:</strong> ${client}</div>
+    <div style="margin-bottom:8px;"><strong style="color:var(--text)">Dirección:</strong> ${addr}</div>
+    <div style="margin-bottom:8px;"><strong style="color:var(--text)">Fecha:</strong> ${date}</div>
+    <div style="margin-bottom:8px;"><strong style="color:var(--text)">Técnico:</strong> ${tech}</div>
+    <div style="margin-bottom:8px;"><strong style="color:var(--text)">Motivo:</strong> ${reason}</div>
+    <div style="margin-bottom:8px;"><strong style="color:var(--text)">Sistema previo:</strong> ${hasSystem || 'No indicado'}</div>
+    <div style="margin-bottom:8px;"><strong style="color:var(--text)">Riesgo:</strong> ${toggleValues['riskGroup'] || '—'}</div>
+    <div><strong style="color:var(--text)">Valoración:</strong> ${'★'.repeat(starValue) || '—'}</div>
+  `;
+}
+
+// RESET
+function resetAll() {
+  if(!confirm('¿Crear nueva visita? Se perderán los datos actuales.')) return;
+  location.reload();
+}
+
+// ===== PDF GENERATION =====
+async function generatePDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+
+  document.getElementById('loadingOverlay').classList.add('show');
+
+  await new Promise(r => setTimeout(r, 100));
+
+  const W = 210; const H = 297;
+  const mL = 18; const mR = 18; const mT = 20;
+  const cW = W - mL - mR;
+  let y = mT;
+
+  // Colors
+  const C = {
+    dark: [10,12,15], surface: [17,19,24], accent: [0,212,170],
+    text: [232,237,245], text2: [136,146,164], border: [30,37,48],
+    white: [255,255,255], warn: [255,165,2], danger: [255,71,87],
+    blue: [0,153,255]
+  };
+
+  function setFill(c) { doc.setFillColor(...c); }
+  function setDraw(c) { doc.setDrawColor(...c); }
+  function setTxt(c) { doc.setTextColor(...c); }
+  function setFont(size, style='normal', bold=false) {
+    doc.setFontSize(size);
+    doc.setFont('helvetica', bold ? 'bold' : style);
+  }
+  function rect(x,_y,w,h,r=0) {
+    if(r>0) doc.roundedRect(x,_y,w,h,r,r,'F');
+    else doc.rect(x,_y,w,h,'F');
+  }
+  function newPage() {
+    doc.addPage();
+    y = mT;
+    drawPageBg();
+    drawPageHeader(false);
+    y = 30;
+  }
+  function checkPage(needed=20) {
+    if(y + needed > H - 20) newPage();
+  }
+
+  function drawPageBg() {
+    setFill(C.dark); rect(0,0,W,H);
+    // subtle grid lines
+    doc.setLineWidth(0.1); setDraw([20,25,35]);
+    for(let i=0; i<W; i+=10) doc.line(i,0,i,H);
+    for(let i=0; i<H; i+=10) doc.line(0,i,W,i);
+    // sidebar accent
+    setFill([0,40,30]); rect(0,0,4,H);
+    setFill(C.accent); rect(0,0,4,H*0.3);
+  }
+
+  function drawPageHeader(isFirst=true) {
+    // Header bar
+    setFill(C.surface); rect(0,0,W,isFirst?50:22);
+    setFill(C.accent); rect(0,0,W,2);
+    if(isFirst) {
+      // Logo block
+      setFill([0,40,30]); doc.roundedRect(mL,10,12,12,3,3,'F');
+      setFill(C.accent); doc.roundedRect(mL+1,11,10,10,2,2,'F');
+      setTxt(C.dark); setFont(9,'normal',true);
+      doc.text('🛡', mL+3, 18);
+      // Title
+      setTxt(C.accent); setFont(22,'normal',true);
+      doc.text('SecureInspect', mL+17, 19);
+      setTxt(C.text2); setFont(8);
+      doc.text('INFORME TÉCNICO DE VISITA', mL+17, 25);
+      // Ref + date
+      const refNum = document.getElementById('refNum').value || 'S/N';
+      const visitDate = document.getElementById('visitDate').value || new Date().toLocaleDateString('es-ES');
+      setTxt(C.text2); setFont(8);
+      doc.text(`REF: ${refNum}`, W-mR-50, 15, {align:'right'});
+      setTxt(C.text); setFont(9,'normal',true);
+      doc.text(visitDate, W-mR, 15, {align:'right'});
+      // Divider
+      setFill(C.border); rect(mL,38,cW,0.3);
+      // Technician
+      const tech = document.getElementById('techName').value || 'Técnico';
+      setTxt(C.text2); setFont(8);
+      doc.text('TÉCNICO INSTALADOR:', mL, 45);
+      setTxt(C.text); setFont(8,'normal',true);
+      doc.text(tech, mL+38, 45);
+    } else {
+      // Small header
+      setTxt(C.accent); setFont(8,'normal',true);
+      doc.text('SecureInspect · Informe Técnico', mL, 14);
+      const cn = document.getElementById('clientName').value || '';
+      setTxt(C.text2); setFont(8);
+      doc.text(cn, W-mR, 14, {align:'right'});
+      setFill(C.border); rect(mL,18,cW,0.2);
+    }
+  }
+
+  function sectionTitle(title, icon='') {
+    checkPage(16);
+    y += 4;
+    setFill([0,35,28]); doc.roundedRect(mL, y, cW, 10, 2, 2, 'F');
+    setFill(C.accent); doc.roundedRect(mL, y, 3, 10, 1, 1, 'F');
+    setTxt(C.accent); setFont(9,'normal',true);
+    doc.text((icon+' '+title).trim().toUpperCase(), mL+8, y+7);
+    y += 14;
+  }
+
+  function labelVal(label, val, x, _y, w) {
+    setTxt(C.text2); setFont(7);
+    doc.text(label.toUpperCase(), x, _y);
+    setTxt(C.text); setFont(9,'normal',true);
+    const lines = doc.splitTextToSize(val||'—', w);
+    doc.text(lines[0]||'—', x, _y+5);
+    return _y+12;
+  }
+
+  function infoBlock(items, cols=2) {
+    checkPage(20);
+    const colW = cW / cols;
+    let maxY = y;
+    items.forEach((item, i) => {
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      if(col === 0 && i > 0) { y = maxY; checkPage(15); }
+      const _x = mL + col * colW;
+      const _y = y + row * 14;
+      if(item[1]) {
+        setFill(C.surface); doc.roundedRect(_x, _y-4, colW-2, 12, 1.5, 1.5, 'F');
+        labelVal(item[0], item[1], _x+4, _y+1, colW-10);
+        maxY = Math.max(maxY, _y+12);
+      }
+    });
+    if(items.length > 0) y = maxY + 4;
+  }
+
+  function textBlock(label, text) {
+    if(!text) return;
+    checkPage(20);
+    setTxt(C.text2); setFont(7);
+    doc.text(label.toUpperCase(), mL, y); y+=5;
+    setFill(C.surface); doc.roundedRect(mL, y, cW, 1, 0, 0, 'F');
+    const lines = doc.splitTextToSize(text, cW-8);
+    const bH = lines.length*4.5+8;
+    checkPage(bH+4);
+    setFill(C.surface); doc.roundedRect(mL, y, cW, bH, 2, 2, 'F');
+    setTxt(C.text); setFont(8);
+    doc.text(lines, mL+4, y+6);
+    y += bH + 6;
+  }
+
+  function badge(label, color) {
+    const bW = doc.getTextWidth(label)+8;
+    setFill(color); doc.roundedRect(mL, y, bW, 7, 2, 2, 'F');
+    setTxt(C.dark); setFont(7,'normal',true);
+    doc.text(label, mL+4, y+5);
+    return bW;
+  }
+
+  // ===== RENDER =====
+  drawPageBg();
+  drawPageHeader(true);
+  y = 56;
+
+  // SECTION 1: DATOS CLIENTE
+  sectionTitle('Datos del cliente');
+  infoBlock([
+    ['Cliente / Empresa', document.getElementById('clientName').value],
+    ['Contacto', document.getElementById('clientContact').value],
+    ['Teléfono', document.getElementById('clientPhone').value],
+    ['Email', document.getElementById('clientEmail').value],
+    ['Dirección', document.getElementById('clientAddress').value + (document.getElementById('clientCP').value ? ', '+document.getElementById('clientCP').value : '')],
+    ['Localidad', document.getElementById('clientCity').value],
+    ['Tipo de instalación', document.getElementById('installType').value],
+    ['Motivo de visita', document.getElementById('visitReason').value],
+  ], 2);
+
+  // SECTION 2: EQUIPOS INSTALADOS
+  const hasSystem = toggleValues['hasSystem'];
+  sectionTitle('Equipos instalados');
+  if(!hasSystem || hasSystem === 'No') {
+    checkPage(12);
+    setFill([30,40,60]); doc.roundedRect(mL, y, cW, 10, 2, 2, 'F');
+    setTxt(C.text2); setFont(9);
+    doc.text('Sin sistema de seguridad previo instalado.', mL+6, y+7);
+    y += 16;
+  } else {
+    // Central
+    const centralMarca = document.getElementById('centralMarca').value;
+    const centralModelo = document.getElementById('centralModelo').value;
+    const centralAge = document.getElementById('centralAge').value;
+    const centralState = document.getElementById('centralState').value;
+    const centralObs = document.getElementById('centralObs').value;
+    if(centralMarca || centralModelo) {
+      checkPage(30);
+      setFill(C.surface); doc.roundedRect(mL, y, cW, 28, 2, 2, 'F');
+      setFill(C.blue); doc.roundedRect(mL, y, 3, 28, 1, 1, 'F');
+      setTxt(C.blue); setFont(7,'normal',true);
+      doc.text('CENTRAL DE ALARMA', mL+7, y+6);
+      setTxt(C.text); setFont(9);
+      doc.text(`${centralMarca} ${centralModelo}`.trim(), mL+7, y+13);
+      setTxt(C.text2); setFont(7);
+      if(centralAge) doc.text(`Antigüedad: ${centralAge}`, mL+7, y+19);
+      if(centralState) {
+        const sc = centralState==='Buen estado'?C.accent:centralState==='Mal estado'||centralState==='Averiado'?C.danger:C.warn;
+        setFill(sc);
+        const sw = doc.getTextWidth(centralState)+6;
+        doc.roundedRect(W-mR-sw, y+17, sw, 6, 1.5, 1.5, 'F');
+        setTxt(C.dark); setFont(6,'normal',true);
+        doc.text(centralState.toUpperCase(), W-mR-sw+3, y+21.5);
+      }
+      if(centralObs) { setTxt(C.text2); setFont(7); doc.text(centralObs.substring(0,80), mL+7, y+25); }
+      y += 34;
+    }
+    // Cameras
+    const camNum = document.getElementById('camaraNum').value;
+    const camMarca = document.getElementById('camaraMarca').value;
+    const camTipo = document.getElementById('camaraTipo').value;
+    const camRes = document.getElementById('camaraRes').value;
+    const camDVR = document.getElementById('camaraDVR').value;
+    const camObs = document.getElementById('camaraObs').value;
+    const camState = toggleValues['camaraEstado'];
+    if(camNum && camNum !== '0') {
+      checkPage(30);
+      setFill(C.surface); doc.roundedRect(mL, y, cW, camObs ? 34 : 26, 2, 2, 'F');
+      setFill([150,0,200]); doc.roundedRect(mL, y, 3, camObs ? 34 : 26, 1, 1, 'F');
+      setTxt([200,150,255]); setFont(7,'normal',true);
+      doc.text('SISTEMA CCTV', mL+7, y+6);
+      setTxt(C.text); setFont(9);
+      doc.text(`${camNum} cámara${camNum>1?'s':''} ${camTipo||''} ${camMarca||''}`.trim(), mL+7, y+13);
+      setTxt(C.text2); setFont(7);
+      let cx = mL+7;
+      if(camRes) { doc.text(camRes, cx, y+19); cx += doc.getTextWidth(camRes)+8; }
+      if(camDVR) { doc.text(`DVR/NVR: ${camDVR}`, cx, y+19); }
+      if(camState) {
+        const sc = camState==='Bueno'?C.accent:camState==='Malo'?C.danger:C.warn;
+        const sw = doc.getTextWidth(camState)+6;
+        setFill(sc); doc.roundedRect(W-mR-sw, y+17, sw, 6, 1.5, 1.5, 'F');
+        setTxt(C.dark); setFont(6,'normal',true);
+        doc.text(camState.toUpperCase(), W-mR-sw+3, y+21.5);
+      }
+      if(camObs) { setTxt(C.text2); setFont(7); const ol=doc.splitTextToSize(camObs,cW-12); doc.text(ol[0]||'', mL+7, y+27); }
+      y += camObs ? 40 : 32;
+    }
+    // Extra equipments
+    if(extraEquips.length > 0) {
+      checkPage(10+extraEquips.length*14);
+      extraEquips.forEach(e => {
+        setFill(C.surface); doc.roundedRect(mL, y, cW, 12, 2, 2, 'F');
+        setTxt(C.text); setFont(8,'normal',true);
+        doc.text(`${e.type} × ${e.qty}`, mL+6, y+8);
+        const sc = e.state==='Bueno'?C.accent:e.state==='Malo'?C.danger:C.warn;
+        const sw = doc.getTextWidth(e.state)+6;
+        setFill(sc); doc.roundedRect(W-mR-sw, y+3, sw, 6, 1.5, 1.5, 'F');
+        setTxt(C.dark); setFont(6,'normal',true);
+        doc.text(e.state.toUpperCase(), W-mR-sw+3, y+7.5);
+        if(e.model||e.notes) {
+          setTxt(C.text2); setFont(7);
+          doc.text([e.model,e.notes].filter(Boolean).join(' · ').substring(0,60), mL+6+doc.getTextWidth(`${e.type} × ${e.qty}`)+6, y+8);
+        }
+        y += 14;
+      });
+      y += 4;
+    }
+  }
+
+  // SECTION 3: NECESIDADES
+  const checkedNeeds = Array.from(document.querySelectorAll('#needsChecks input:checked')).map(c => c.nextElementSibling.textContent);
+  if(checkedNeeds.length > 0) {
+    sectionTitle('Necesidades / Equipos solicitados');
+    checkPage(10 + Math.ceil(checkedNeeds.length/2)*8);
+    const perCol = Math.ceil(checkedNeeds.length/2);
+    checkedNeeds.forEach((n,i) => {
+      const col = i < perCol ? 0 : 1;
+      const row = i < perCol ? i : i-perCol;
+      const _x = mL + col*(cW/2+2);
+      const _y = y + row*8;
+      setFill([0,50,40]); doc.roundedRect(_x, _y-3, cW/2-2, 7, 1.5, 1.5, 'F');
+      setFill(C.accent); doc.circle(_x+4, _y+0.5, 1.5, 'F');
+      setTxt(C.text); setFont(7);
+      doc.text(n.substring(0,35), _x+8, _y+1);
+    });
+    y += Math.ceil(checkedNeeds.length/2)*8+8;
+  }
+
+  const needsDetail = document.getElementById('needsDetail').value;
+  if(needsDetail) textBlock('Necesidades adicionales', needsDetail);
+
+  const budget = document.getElementById('clientBudget').value;
+  const urgency = toggleValues['urgencyGroup'];
+  if(budget || urgency) {
+    checkPage(16);
+    infoBlock([
+      budget ? ['Presupuesto estimado cliente', budget] : null,
+      urgency ? ['Urgencia', urgency] : null,
+    ].filter(Boolean), 2);
+  }
+
+  // SECTION 4: EVALUACION
+  sectionTitle('Evaluación técnica');
+  checkPage(20);
+  // Stars
+  if(starValue > 0) {
+    setTxt(C.text2); setFont(7);
+    doc.text('VALORACIÓN GENERAL:', mL, y);
+    setTxt(C.warn); setFont(14);
+    doc.text('★'.repeat(starValue) + '☆'.repeat(5-starValue), mL+45, y+1);
+    const labels = ['','Muy deficiente','Deficiente','Regular','Bueno','Excelente'];
+    setTxt(C.text2); setFont(8);
+    doc.text(labels[starValue], mL+80, y+1);
+    y += 10;
+  }
+  // Risk
+  const risk = toggleValues['riskGroup'];
+  if(risk) {
+    checkPage(14);
+    const rc = risk==='Bajo'?C.accent:risk==='Moderado'?C.warn:C.danger;
+    setFill(C.surface); doc.roundedRect(mL, y, cW, 10, 2, 2, 'F');
+    setTxt(C.text2); setFont(7);
+    doc.text('NIVEL DE RIESGO:', mL+4, y+7);
+    const rw = doc.getTextWidth(risk)+10;
+    setFill(rc); doc.roundedRect(mL+45, y+2, rw, 7, 2, 2, 'F');
+    setTxt(C.dark); setFont(8,'normal',true);
+    doc.text(risk.toUpperCase(), mL+45+5, y+7);
+    // risk bar
+    const perc = {Bajo:.25,Moderado:.55,Alto:.8,Crítico:1}[risk]||0;
+    setFill(C.border); doc.roundedRect(mL+45+rw+4, y+4, cW-45-rw-8, 3, 1.5, 1.5, 'F');
+    setFill(rc); doc.roundedRect(mL+45+rw+4, y+4, (cW-45-rw-8)*perc, 3, 1.5, 1.5, 'F');
+    y += 16;
+  }
+
+  textBlock('Puntos fuertes', document.getElementById('evalStrong').value);
+  textBlock('Deficiencias detectadas', document.getElementById('evalWeak').value);
+  textBlock('Recomendaciones del técnico', document.getElementById('evalRec').value);
+
+  const nextStep = document.getElementById('nextStep').value;
+  const followDate = document.getElementById('followDate').value;
+  const followPriority = document.getElementById('followPriority').value;
+  if(nextStep||followDate) {
+    checkPage(20);
+    sectionTitle('Seguimiento');
+    infoBlock([
+      nextStep ? ['Próximo paso', nextStep] : null,
+      followDate ? ['Fecha estimada', followDate] : null,
+      followPriority ? ['Prioridad', followPriority] : null,
+    ].filter(Boolean), 2);
+  }
+
+  // Internal notes
+  if(document.getElementById('pdfIncNotes').checked && document.getElementById('internalNotes').value) {
+    textBlock('Notas internas del técnico', document.getElementById('internalNotes').value);
+  }
+
+  // PHOTOS
+  const includePhotos = document.getElementById('pdfIncPhotos').checked;
+  if(includePhotos && photos.length > 0) {
+    newPage();
+    sectionTitle('Fotografías de la visita');
+    const cols = 2;
+    const imgW = (cW - 8) / cols;
+    const imgH = imgW * 0.7;
+    for(let i=0; i<photos.length; i++) {
+      const col = i%cols;
+      const _x = mL + col*(imgW+8);
+      if(col===0 && i>0) y += imgH+10;
+      checkPage(imgH+12);
+      try {
+        doc.addImage(photos[i], 'JPEG', _x, y, imgW, imgH, '', 'MEDIUM');
+        setDraw(C.border); doc.setLineWidth(0.3);
+        doc.roundedRect(_x, y, imgW, imgH, 2, 2);
+        setTxt(C.text2); setFont(7);
+        doc.text(`Foto ${i+1}`, _x+2, y+imgH+5);
+      } catch(e) {}
+    }
+    y += imgH + 12;
+  }
+
+  // SIGNATURE
+  if(document.getElementById('pdfIncSign').checked) {
+    checkPage(50);
+    if(y + 50 > H - 25) newPage();
+    y = Math.max(y, H - 70);
+    setFill(C.border); rect(mL, y, cW, 0.3);
+    y += 8;
+    checkPage(45);
+    const halfW = (cW-10)/2;
+    // Client signature
+    setFill(C.surface); doc.roundedRect(mL, y, halfW, 35, 2, 2, 'F');
+    setTxt(C.text2); setFont(7);
+    doc.text('FIRMA DEL CLIENTE', mL+4, y+6);
+    setFill(C.border); doc.roundedRect(mL+4, y+10, halfW-8, 18, 1, 1, 'F');
+    setTxt(C.text2); setFont(7);
+    doc.text('Nombre:', mL+4, y+32);
+    doc.text('DNI/NIF:', mL+halfW/2+2, y+32);
+    // Tech signature
+    setFill(C.surface); doc.roundedRect(mL+halfW+10, y, halfW, 35, 2, 2, 'F');
+    doc.text('FIRMA DEL TÉCNICO', mL+halfW+14, y+6);
+    setFill(C.border); doc.roundedRect(mL+halfW+14, y+10, halfW-8, 18, 1, 1, 'F');
+    setTxt(C.text2); setFont(7);
+    doc.text('Técnico:', mL+halfW+14, y+32);
+    const tech = document.getElementById('techName').value;
+    if(tech) doc.text(tech, mL+halfW+28, y+32);
+    y += 42;
+  }
+
+  // FOOTER on all pages
+  const totalPages = doc.internal.getNumberOfPages();
+  for(let p=1; p<=totalPages; p++) {
+    doc.setPage(p);
+    setFill(C.surface); rect(0, H-14, W, 14);
+    setFill(C.accent); rect(0, H-14, W, 0.5);
+    setTxt(C.text2); setFont(7);
+    const clientN = document.getElementById('clientName').value || '';
+    doc.text(`SecureInspect Pro · Informe Técnico · ${clientN}`, mL, H-5);
+    doc.text(`Página ${p} / ${totalPages}`, W-mR, H-5, {align:'right'});
+    const dateStr = new Date().toLocaleDateString('es-ES');
+    doc.text(dateStr, W/2, H-5, {align:'center'});
+  }
+
+  document.getElementById('loadingOverlay').classList.remove('show');
+
+  const clientName = document.getElementById('clientName').value || 'informe';
+  const fileName = `SecureInspect_${clientName.replace(/[^a-z0-9]/gi,'_')}_${new Date().toLocaleDateString('es-ES').replace(/\//g,'-')}.pdf`;
+  doc.save(fileName);
+  showToast('PDF generado ✓');
+}
+
+// Init
+goTab(0);
+</script>
+</body>
+</html>
